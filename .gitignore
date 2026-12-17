@@ -53,3 +53,9 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Robin
+*.Rproj
+.DS_Store
+rsconnect/
+ignore_folder/
