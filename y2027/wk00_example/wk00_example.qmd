@@ -19,7 +19,7 @@ One sentence summarizing the chapter.
 2. Assumptions or when it fails: What would make this method misleading?
 3. Connect to our own data: Where could you use this in your research?
 
-## Challenge
+## Exercise
 
 Share a dataset with the class and pose a challenging question (that is based on the chapter). You can use any published, unpublished, or simulated dataset, but keep in mind that this will be posted on a public github repository. 
 

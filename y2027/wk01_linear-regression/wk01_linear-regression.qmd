@@ -18,12 +18,6 @@ Reviewing the core ideas about linear regression! In this class we want to relax
 2. Assumptions or when it fails: What would make this method misleading?
 3. Connect to our own data: Where could you use this in your research?
 
-My answers:
-
-1. Linear regression quantifies the strength of an association between two continuous variables, often where x is a predictor and y is the response. May or may not be causal. 
-2. Linear regression will fail when (i) the relationship is not linear, (ii) variance changes with x, (iii) residuals are not normally distributed, and (iv) errors are not independent
-3. tidal height (x) and snail body size (y)
-
 ## Exercise
 
 ```{r}
@@ -43,7 +37,7 @@ abline(fit)
 summary(fit)$coefficients
 ```
 
-## Gotchas
+## Surprises
 
 - Note any error messages or surprises the group might run into.
 
