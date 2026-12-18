@@ -1,0 +1,61 @@
+---
+title: "Week 01: Linear regression review"
+author: "Robin Elahi"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+---
+
+## Big idea
+
+Reviewing the core ideas about linear regression! In this class we want to relax some of these assumptions, and build models with more than one variable. 
+
+## Discussion questions (pose to the group)
+
+1. Concept: What is the main idea, in your own words?
+2. Assumptions or when it fails: What would make this method misleading?
+3. Connect to our own data: Where could you use this in your research?
+
+My answers:
+
+1. Linear regression quantifies the strength of an association between two continuous variables, often where x is a predictor and y is the response. May or may not be causal. 
+2. Linear regression will fail when (i) the relationship is not linear, (ii) variance changes with x, (iii) residuals are not normally distributed, and (iv) errors are not independent
+3. tidal height (x) and snail body size (y)
+
+## Exercise
+
+```{r}
+#| label: setup
+#| message: false
+set.seed(200)
+```
+
+A small example using a dataset that ships with R, so this file renders on any machine:
+
+```{r}
+#| label: fig-cars
+#| fig-cap: "Stopping distance increases with speed (replace with your own figure and a short, informative caption)."
+fit <- lm(dist ~ speed, data = cars)
+plot(cars, xlab = "Speed (mph)", ylab = "Stopping distance (ft)")
+abline(fit)
+summary(fit)$coefficients
+```
+
+## Gotchas
+
+- Note any error messages or surprises the group might run into.
+
+## Reflection
+
+1. What went well?
+2. What would you change next time?
+3. One thing the group is still unsure about.
+
+## Session info
+
+```{r}
+#| label: session-info
+sessionInfo()
+```

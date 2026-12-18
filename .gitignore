@@ -49,7 +49,7 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# compiled code 
+# compiled code
 src/*.o
 src/*.so
 src/*.dll
@@ -58,4 +58,6 @@ src/*.dll
 *.Rproj
 .DS_Store
 rsconnect/
-ignore_folder/
+private/
+
+/.quarto/

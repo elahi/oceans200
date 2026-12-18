@@ -1,0 +1,216 @@
+---
+title: "Fieberg chapter 1: Linear regression review"
+author: "Robin Elahi"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+---
+
+## Chapter 1
+
+https://statistics4ecologists-v3.netlify.app/01-linearregression
+
+## R packages
+
+```{r}
+library(ggplot2) # for plots
+theme_set(theme_bw()) # black and white background
+library(dplyr) # for data wrangling
+library(knitr) # for including graphics and changing output options
+library(kableExtra) # for creating tables
+# See https://haozhu233.github.io/kableExtra/bookdown/use-bootstrap-tables-in-gitbooks-epub.html
+options(kableExtra.html.bsTable = T)
+```
+
+## Data example: lion noses
+
+```{r}
+# install.packages("abd")  # only if not already installed  
+library(abd) # Each time you want to access the data in a new R session
+data(LionNoses)
+head(LionNoses)
+
+# Plot
+ggplot(LionNoses, aes(proportion.black, age)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  xlab("Proportion Black") +
+  ylab("Age")
+
+# Fit
+lm.nose <- lm(age ~ proportion.black, data = LionNoses)
+lm.nose
+
+# Use mutate function to get percentage
+LionNoses <- LionNoses %>% 
+  mutate(percentage.black = 100*proportion.black)
+lm.nose2 <- lm(age ~ percentage.black, data = LionNoses)
+lm.nose2
+```
+
+## Data example: cricket chirps
+
+```{r}
+#install.packages("Lock5Data")
+library(Lock5Data) 
+data(CricketChirps) 
+
+ggplot(CricketChirps, aes(Chirps, Temperature)) + 
+  geom_point() + geom_smooth(method = "lm", formula = y ~ x) +
+  xlab("Chirps per minute") + ylab("Temperature (F)") +
+  theme_bw()
+
+lm(Temperature ~ Chirps, data = CricketChirps)
+
+CricketChirps %>% dplyr::summarize(mean(Chirps))
+
+lm(Temperature ~ I(Chirps - mean(Chirps)), data = CricketChirps)
+```
+
+## Exploring assumptions
+
+```{r}
+par(mfrow=c(2, 2)) # create a 2 x 2 panel plot
+plot(lm.nose)
+
+par(mfrow=c(1,1))
+car::qqPlot(lm.nose, id=FALSE)
+
+#install.packages("ggResidpanel")
+library(ggResidpanel)
+resid_panel(lm.nose)
+
+library(patchwork) # to create the multi-panel plot
+dplots <- sjPlot::plot_model(lm.nose, type="diag")
+((dplots[[1]] + dplots[[2]])/ dplots[[3]]) 
+
+#install.packages("performance")
+library(performance)
+check_model(lm.nose, check = c("linearity", "homogeneity", "qq", "normality"))
+
+```
+
+## Sampling distributions
+
+```{r}
+summary(lm.nose)
+
+# Simulation
+# Sample size of simulated observations
+n <- 32 
+
+# Use the observed proportion.black in the data when simulating new observations 
+p.black <- LionNoses$proportion.black 
+
+# True regression parameters
+sigma <- 1.67 # residual variation about the line
+betas <- c(0.88, 10.65) # Regression coefficients
+
+# Create random errors (epsilons) and random responses
+epsilon <- rnorm(n, 0, sigma) # Errors
+y <- betas[1] + p.black*betas[2] + epsilon # Response
+
+lm.sim1 <- lm(y ~ p.black)
+summary(lm.sim1)
+
+# For loop
+# Number of simulated means
+nsims <- 1000
+# Set up a matrix to contain the nsims x 1 sample means
+sampmeans <- matrix(NA, nrow = nsims, ncol = 1)
+sampmeans
+
+for(i in 1:nsims){ # i will be our counter
+  #Save the ith sample mean from each iteration
+  sampmeans[i] <- mean(rnorm(100, mean = 5, sd = 3)) 
+}  
+head(sampmeans)
+
+hist(sampmeans)
+
+# Exercise: sampling distribution
+nsims <- 5000
+# Set up a matrix to contain the nsims x 1 betas
+sim_betas <- matrix(NA, nrow = nsims, ncol = 1)
+sim_betas
+for(i in 1:nsims){ # i will be our counter
+  #Save the ith sample mean from each iteration
+  epsilon <- rnorm(n, 0, sigma) # Errors
+  y <- betas[1] + p.black*betas[2] + epsilon # Response
+  lm_sim <- lm(y ~ p.black)
+  sim_betas[i] <- lm_sim$coefficients[2]
+}  
+sim_betas
+hist(sim_betas)
+sd(sim_betas) # compare with Std.Error of p.black (calculated analytically by lm)
+
+# Exercise 1.7.1
+nsims <- 5000
+betas
+# Set up a matrix to contain the nsims x 1 betas
+sim_betas <- matrix(NA, nrow = nsims, ncol = 3)
+sim_betas
+for(i in 1:nsims){ # i will be our counter
+  #Save the ith sample mean from each iteration
+  epsilon <- rnorm(n, 0, sigma) # Errors
+  y <- betas[1] + p.black*betas[2] + epsilon # Response
+  lm_sim <- lm(y ~ p.black)
+  sim_betas[i,1] <- lm_sim$coefficients[2] # beta for sim i
+  sim_betas[i,2] <- sqrt(vcov(lm_sim)[2,2]) # SE of beta for sim i
+  sim_betas[i,3] <- (sim_betas[i,1] - betas[2]) / sim_betas[i,2] # t statistic for sim i
+} 
+head(sim_betas)
+
+# Plot sampling distribution, along with theoretical t-distribution
+hist(sim_betas[,3], freq = FALSE)
+tvalues<-seq(-3,3, length=1000) # xvalues to evaluate t-distribution
+lines(tvalues, dt(tvalues, df=30)) # overlay t-distribution (df = n-p; 32-2=30)
+
+# Use the t-distribution to get the Std.error
+summary(lm.nose)
+sqrt(diag(vcov(lm.nose)))
+
+```
+
+## Confidence intervals
+
+```{r}
+qt(c(0.025, 0.975), df = 30)
+
+qnorm(c(0.025, 0.975), mean = 0, sd = 1)
+
+confint(lm.nose)
+
+# Exercise 1.8.1 (Fig 1.14)
+# Solution: https://statistics4ecologists-v3.netlify.app/solutions/exercise3solution
+```
+
+## Prediction intervals
+
+```{r}
+newdata <- data.frame(proportion.black = 0.4)
+predict(lm.nose, newdata, interval = "confidence", level = 0.95)
+predict(lm.nose, newdata, interval = "prediction", level = 0.95)
+
+newdata <- data.frame(proportion.black = seq(0.08, 0.81, length = 100))
+predict.mean <- cbind(newdata, predict(lm.nose, newdata, interval = "confidence"))
+predict.ind <- cbind(newdata, predict(lm.nose, newdata, interval = "prediction"))
+ggplot(LionNoses, aes(proportion.black, age)) +geom_point() + 
+  geom_line(data=predict.mean, aes(proportion.black, lwr), color="red", linetype = "dashed") +
+  geom_line(data=predict.mean, aes(proportion.black, upr), color="red", linetype = "dashed") +
+  geom_line(data=predict.ind, aes(proportion.black, lwr), color="black", linetype = "dashed") +
+  geom_line(data=predict.ind, aes(proportion.black, upr), color="black", linetype = "dashed") +
+  geom_line(data = predict.mean, aes(proportion.black, fit)) +
+  xlab("Proportion black") + ylab("Age")
+```
+
+## Hypothesis tests and p-values
+
+## R2
+
+```{r}
+summary(lm.nose)
+```
+
