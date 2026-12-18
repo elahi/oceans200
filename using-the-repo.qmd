@@ -1,0 +1,76 @@
+---
+title: "Using the OCEANS 200 course repository"
+format:
+  html:
+    toc: true
+    embed-resources: true
+---
+
+All course files are posted in one GitHub repository:
+
+**<https://github.com/elahi/oceans200>**
+
+Each week's materials live in a folder named `wkNN_chapter-topic` (for example, `wk02_bootstrapping`). You don't need a GitHub account to download or update the files.
+
+## Option 1: Download a ZIP (no Git needed)
+
+1. Go to the repository page.
+2. Click the green **Code** button, then **Download ZIP**.
+3. Unzip it somewhere you'll remember (for example, your Documents folder).
+
+**To get new files later:** download the ZIP again, unzip it, and copy any new week folders into your existing folder. Your own files won't be overwritten as long as you don't copy over folders you've edited.
+
+## Option 2: Clone with Git
+
+Cloning makes a copy of the repository on your computer that you can update with one command.
+
+1. Install [Git](https://git-scm.com/downloads) if you don't have it.
+2. Open a terminal (Terminal on Mac; Git Bash on Windows) and go to the folder where you want the course files:
+
+   ```
+   cd ~/Documents
+   ```
+
+3. Clone the repository:
+
+   ```
+   git clone https://github.com/elahi/oceans200.git
+   ```
+
+   This creates a folder called `oceans200`.
+
+**In RStudio instead:** File → New Project → Version Control → Git, paste `https://github.com/elahi/oceans200.git` as the repository URL, and choose where to save it.
+
+## Getting updates with `git pull`
+
+New weeks will be added as the quarter goes on. To get them, open a terminal in the `oceans200` folder and run:
+
+```
+cd ~/Documents/oceans200
+git pull
+```
+
+(In RStudio's Git pane, the blue down-arrow button does the same thing.)
+
+## A tip to avoid trouble
+
+**Don't edit files inside the `oceans200` folder.** Copy the week's folder somewhere else (for example, `Documents/oceans200-work`) and work there. If you edit the originals, `git pull` may refuse to update with a message about local changes.
+
+If that happens, copy your edited files to another folder first, then run:
+
+```
+git restore .
+git pull
+```
+
+`git restore .` discards your changes to the repository copy, so only run it after you've saved your work elsewhere.
+
+## Running the code
+
+- Open the week's `.qmd` or `.R` file from inside its own folder, so that data files load correctly.
+- Install any packages the file loads at the top (for example, `install.packages("tidyverse")`).
+- If something doesn't run, send the instructor the error message and the file name.
+
+## Submitting your session folder (leaders)
+
+If you're leading a session, zip your whole `wkNN_chapter-topic` folder and email it to the instructor. See the leader guide for what to include.
