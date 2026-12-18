@@ -1,0 +1,147 @@
+---
+title: "Week 01: Linear regression review"
+author: "Robin Elahi"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+---
+
+## Big picture
+
+Reviewing the core ideas about linear regression! In this class we want to relax some of these assumptions, and build models with more than one variable. 
+
+## Discussion questions (pose to the group)
+
+1. Concept: What is the main idea, in your own words?
+2. Assumptions or when it fails: What would make this method misleading?
+3. Connect to our own data: Where could you use this in your research?
+
+## Exercise
+
+### Load packages and data
+
+```{r load_packages}
+#| results: hide
+#| warning: false
+# Packages
+library(tidyverse)
+library(car)
+```
+
+```{r load_data}
+#| results: hide
+# Set the web address where R will look for files from this repository
+repo_url <- "https://raw.githubusercontent.com/elahi/elahi.github.io/master/"
+d_kelp <- read_csv(paste(repo_url, "data/insitu_video_kelp.csv", sep = ""))
+d_star <- read_csv(paste(repo_url, "data/insitu_video_star.csv", sep = ""))
+```
+
+### Objectives
+
+1. Pick either the star or kelp dataset, and plot the video counts against the in situ (field) counts; include a 1:1 line for comparison.
+2. Fit a linear model to the dataset, and interpret the `summary()` output. 
+3. Check the assumptions using diagnostic plots of your choice. 
+4. Test whether the slope is different from 1 using [Fieberg's guidance](https://statistics4ecologists-v3.netlify.app/01-linearregression#sec-linmodnht). What is the biological interpretation of this test? 
+5. Write out the text that would go into the manuscript Methods section, and also the Results section. 
+
+### Answers
+
+Kelp
+
+```{r}
+d_kelp |> 
+  ggplot(aes(x = insitu_count, y = video_count)) + 
+  geom_smooth(method = "lm", se = TRUE) + 
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") + 
+  geom_point()
+
+m <- lm(video_count ~ insitu_count, data = d_kelp)
+summary(m)
+
+# Diagnostics
+par(mfrow = c(2,2))
+plot(m)
+library(performance)
+check_model(m, check = c("linearity", "homogeneity", "qq", "normality"))
+
+# Test whether slope is different from 0 (check against summary)
+m_df <- nrow(d_kelp) - 2
+slope <- coef(m)[2]
+slope_se <- sqrt(diag(vcov(m))[2])
+h0 <- 0
+slope_t <- (slope - h0) / slope_se
+slope_t
+prob_t <- 2 * pt(q = slope_t, df = m_df, lower.tail = FALSE)
+prob_t
+
+# Now test whether slope is different from 1
+h0 <- 1
+slope_t <- (slope - h0) / slope_se
+slope_t
+prob_t <- 2 * pt(q = abs(slope_t), df = m_df, lower.tail = FALSE)
+prob_t
+
+# Shortcut
+library(car)
+linearHypothesis(m, "insitu_count = 0")
+linearHypothesis(m, "insitu_count = 1")
+linearHypothesis(m, "(Intercept) = 0")
+```
+
+
+Stars
+
+```{r}
+d_star |> 
+  ggplot(aes(x = insitu_count, y = video_count)) + 
+  geom_smooth(method = "lm", se = TRUE) + 
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") + 
+  geom_point()
+
+m <- lm(video_count ~ insitu_count, data = d_star)
+summary(m)
+
+# Diagnostics
+par(mfrow = c(2,2))
+plot(m)
+library(performance)
+check_model(m, check = c("linearity", "homogeneity", "qq", "normality"))
+
+# Test whether slope is different from 0 (check against summary)
+m_df <- nrow(d_star) - 2
+slope <- coef(m)[2]
+slope_se <- sqrt(diag(vcov(m))[2])
+h0 <- 0
+slope_t <- (slope - h0) / slope_se
+slope_t
+prob_t <- 2 * pt(q = slope_t, df = m_df, lower.tail = FALSE)
+prob_t
+
+# Now test whether slope is different from 1
+h0 <- 1
+slope_t <- (slope - h0) / slope_se
+slope_t
+prob_t <- 2 * pt(q = abs(slope_t), df = m_df, lower.tail = FALSE)
+prob_t
+
+# Shortcut
+library(car)
+linearHypothesis(m, "insitu_count = 0")
+linearHypothesis(m, "insitu_count = 1")
+linearHypothesis(m, "(Intercept) = 0")
+```
+
+## Reflection (email to instructor after the class session)
+
+1. What went well?
+2. What would you change next time?
+3. One thing the group is still unsure about.
+
+## Session info
+
+```{r}
+#| label: session-info
+sessionInfo()
+```

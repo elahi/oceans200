@@ -8,7 +8,7 @@ format:
     embed-resources: true
 ---
 
-## Big idea
+## Big picture
 
 Reviewing the core ideas about linear regression! In this class we want to relax some of these assumptions, and build models with more than one variable. 
 
@@ -20,28 +20,33 @@ Reviewing the core ideas about linear regression! In this class we want to relax
 
 ## Exercise
 
-```{r}
-#| label: setup
-#| message: false
-set.seed(200)
+### Load packages and data
+
+```{r load_packages}
+#| results: hide
+#| warning: false
+# Packages
+library(tidyverse)
+library(car)
 ```
 
-A small example using a dataset that ships with R, so this file renders on any machine:
-
-```{r}
-#| label: fig-cars
-#| fig-cap: "Stopping distance increases with speed (replace with your own figure and a short, informative caption)."
-fit <- lm(dist ~ speed, data = cars)
-plot(cars, xlab = "Speed (mph)", ylab = "Stopping distance (ft)")
-abline(fit)
-summary(fit)$coefficients
+```{r load_data}
+#| results: hide
+# Set the web address where R will look for files from this repository
+repo_url <- "https://raw.githubusercontent.com/elahi/elahi.github.io/master/"
+d_kelp <- read.csv(paste(repo_url, "data/insitu_video_kelp.csv", sep = ""))
+d_star <- read.csv(paste(repo_url, "data/insitu_video_star.csv", sep = ""))
 ```
 
-## Surprises
+### Objectives
 
-- Note any error messages or surprises the group might run into.
+1. Pick either the star or kelp dataset, and plot the video counts against the in situ (field) counts; include a 1:1 line for comparison.
+2. Fit a linear model to the dataset, and interpret the `summary()` output. 
+3. Check the assumptions using diagnostic plots of your choice. 
+4. Test whether the slope is different from 1 using [Fieberg's guidance](https://statistics4ecologists-v3.netlify.app/01-linearregression#sec-linmodnht). What is the biological interpretation of this test? 
+5. Write out the text that would go into the manuscript Methods section, and also the Results section. 
 
-## Reflection
+## Reflection (email to instructor after the class session)
 
 1. What went well?
 2. What would you change next time?

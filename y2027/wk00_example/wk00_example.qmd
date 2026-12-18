@@ -9,9 +9,9 @@ format:
     embed-resources: true
 ---
 
-## Big idea
+## Big picture
 
-One sentence summarizing the chapter.
+One-two sentences summarizing the chapter.
 
 ## Discussion questions (pose to the group)
 
@@ -23,11 +23,7 @@ One sentence summarizing the chapter.
 
 Share a dataset with the class and pose a challenging question (that is based on the chapter). You can use any published, unpublished, or simulated dataset, but keep in mind that this will be posted on a public github repository. 
 
-## Surprises
-
-- Note any error messages or surprises the group might run into.
-
-## Reflection
+## Reflection (email to instructor after the class session)
 
 1. What went well?
 2. What would you change next time?
